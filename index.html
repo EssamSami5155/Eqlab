@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" id="meta-theme-color" />
+  <meta name="description" content="EqLab — Interactive Numerical Methods Equation Solver Dashboard with step-by-step derivations, iteration tables, live plots, and animated method flowcharts." />
+  <title>EqLab — Numerical Methods Dashboard</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="topbar-head">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">∫x</div>
+          <div class="brand-text">
+            <h1 class="brand-title">EqLab <span class="brand-sub">— Numerical Methods Dashboard</span></h1>
+            <p class="brand-caption">Zero-eval math engine • Step-synced flowchart, plots &amp; iteration tables</p>
+          </div>
+        </div>
+        <button type="button" id="theme-toggle" class="icon-btn mobile-theme" title="Toggle light/dark theme" aria-label="Toggle theme">☀</button>
+      </div>
+
+      <div class="topbar-actions">
+        <nav class="family-tabs" aria-label="Numerical method families">
+          <button type="button" class="family-tab active" data-family="root">Root-Finding</button>
+          <button type="button" class="family-tab" data-family="linear">Linear (Ax=b)</button>
+          <button type="button" class="family-tab" data-family="integral">Integration &amp; Interp.</button>
+          <button type="button" class="family-tab" data-family="ode">ODEs (IVP)</button>
+        </nav>
+        <button type="button" id="theme-toggle-desktop" class="icon-btn desktop-theme" title="Toggle light/dark theme" aria-label="Toggle theme">☀</button>
+      </div>
+    </header>
+
+    <!-- Controls Card -->
+    <section class="card controls-card">
+      <!-- Root-Finding -->
+      <div id="controls-root" class="control-panel">
+        <div class="preset-row">
+          <div class="presets">
+            <span class="muted small">Presets:</span>
+            <button type="button" class="chip-btn preset-btn" data-preset="x^3 - x - 2|1|2">x³ − x − 2</button>
+            <button type="button" class="chip-btn preset-btn" data-preset="cos(x) - x|0|1">cos(x) − x</button>
+            <button type="button" class="chip-btn preset-btn" data-preset="exp(-x) - x|0|1">e⁻ˣ − x</button>
+            <button type="button" class="chip-btn preset-btn" data-preset="x^2 - 5|2|3">√5 (x² − 5)</button>
+          </div>
+          <label class="toggle-label small muted">
+            <input id="compare-toggle" type="checkbox" checked />
+            Compare methods on error chart
+          </label>
+        </div>
+        <div class="field-grid root-grid">
+          <div class="field span-4">
+            <label for="root-expr">Equation f(x) = 0</label>
+            <input id="root-expr" type="text" class="mono" value="x^3 - x - 2" />
+          </div>
+          <div class="field span-3">
+            <label for="root-method">Method</label>
+            <select id="root-method">
+              <option value="bisection">Bisection Method</option>
+              <option value="regula">False Position (Regula Falsi)</option>
+              <option value="newton">Newton-Raphson (Symbolic f′)</option>
+              <option value="secant">Secant Method</option>
+              <option value="fixed-point">Fixed-Point Iteration</option>
+            </select>
+          </div>
+          <div class="field span-1">
+            <label id="lbl-a" for="root-a">a (xₗ)</label>
+            <input id="root-a" type="number" step="0.1" value="1" class="mono" />
+          </div>
+          <div class="field span-1">
+            <label id="lbl-b" for="root-b">b (xᵤ)</label>
+            <input id="root-b" type="number" step="0.1" value="2" class="mono" />
+          </div>
+          <div class="field span-1">
+            <label for="root-tol">Tol %</label>
+            <input id="root-tol" type="number" step="0.001" min="0.00001" value="0.01" class="mono" />
+          </div>
+          <div class="field span-2">
+            <button type="button" id="solve-root-btn" class="primary-btn">Solve &amp; Visualize</button>
+          </div>
+        </div>
+        <div id="fp-row" class="field-grid hidden">
+          <div class="field span-6">
+            <label for="root-g">Iteration Function x = g(x) <span class="muted">(optional — defaults to x − 0.1·f(x))</span></label>
+            <input id="root-g" type="text" class="mono" placeholder="(x + 2)^(1/3)" value="(x + 2)^(1/3)" />
+          </div>
+        </div>
+        <p id="root-error" class="error-banner hidden" role="alert"></p>
+      </div>
+
+      <!-- Linear Systems -->
+      <div id="controls-linear" class="control-panel hidden">
+        <div class="field-grid linear-grid">
+          <div class="field span-5">
+            <label>2×2 System Ax = b &nbsp;<span class="muted">(a₁₁, a₁₂ | b₁  /  a₂₁, a₂₂ | b₂)</span></label>
+            <div class="matrix-2x3">
+              <input id="a11" type="number" step="0.5" value="4" class="mono" aria-label="a11" />
+              <input id="a12" type="number" step="0.5" value="1" class="mono" aria-label="a12" />
+              <input id="b1" type="number" step="0.5" value="9" class="mono" aria-label="b1" />
+              <input id="a21" type="number" step="0.5" value="1" class="mono" aria-label="a21" />
+              <input id="a22" type="number" step="0.5" value="3" class="mono" aria-label="a22" />
+              <input id="b2" type="number" step="0.5" value="7" class="mono" aria-label="b2" />
+            </div>
+          </div>
+          <div class="field span-3">
+            <label for="lin-method">Method</label>
+            <select id="lin-method">
+              <option value="gauss-seidel">Gauss-Seidel (Iterative)</option>
+              <option value="jacobi">Jacobi (Iterative)</option>
+              <option value="gaussian">Gaussian Elimination (Pivoting)</option>
+              <option value="lu">LU Decomposition (A = LU)</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label for="lin-max">Max Iterations</label>
+            <input id="lin-max" type="number" min="2" max="50" value="15" class="mono" />
+          </div>
+          <div class="field span-2">
+            <button type="button" id="solve-lin-btn" class="primary-btn">Solve System</button>
+          </div>
+        </div>
+        <p id="linear-error" class="error-banner hidden" role="alert"></p>
+      </div>
+
+      <!-- Integration & Interpolation -->
+      <div id="controls-integral" class="control-panel hidden">
+        <div class="field-grid int-grid">
+          <div class="field span-3">
+            <label for="int-method">Method</label>
+            <select id="int-method">
+              <option value="simpson13">Simpson's 1/3 Rule (Integration)</option>
+              <option value="trapezoidal">Trapezoidal Rule (Integration)</option>
+              <option value="simpson38">Simpson's 3/8 Rule (Integration)</option>
+              <option value="lagrange">Lagrange Polynomial (Interpolation)</option>
+              <option value="newton-dd">Newton Divided Diff. (Interpolation)</option>
+            </select>
+          </div>
+          <div id="int-fields" class="field-subgrid span-7">
+            <div class="field sub-expr">
+              <label for="int-expr">Integrand f(x)</label>
+              <input id="int-expr" type="text" class="mono" value="sin(x) + 0.5*x" />
+            </div>
+            <div class="field small-col">
+              <label for="int-a">a</label>
+              <input id="int-a" type="number" step="0.5" value="0" class="mono" />
+            </div>
+            <div class="field small-col">
+              <label for="int-b">b</label>
+              <input id="int-b" type="number" step="0.5" value="3.1416" class="mono" />
+            </div>
+            <div class="field small-col">
+              <label for="int-n">Panels n</label>
+              <input id="int-n" type="number" min="2" max="100" value="6" class="mono" />
+            </div>
+          </div>
+          <div id="interp-fields" class="field-subgrid interp-subgrid span-7 hidden">
+            <div class="field sub-expr">
+              <label for="interp-pts">Data Points x,y (semicolon-separated)</label>
+              <input id="interp-pts" type="text" class="mono" value="0,1; 1,2; 2,5; 3,10" />
+            </div>
+            <div class="field small-col">
+              <label for="interp-x">Eval x*</label>
+              <input id="interp-x" type="number" step="0.1" value="1.5" class="mono" />
+            </div>
+          </div>
+          <div class="field span-2">
+            <button type="button" id="solve-int-btn" class="primary-btn">Compute</button>
+          </div>
+        </div>
+        <p id="int-error" class="error-banner hidden" role="alert"></p>
+      </div>
+
+      <!-- ODEs -->
+      <div id="controls-ode" class="control-panel hidden">
+        <div class="field-grid ode-grid">
+          <div class="field span-4">
+            <label for="ode-expr">ODE: dy/dt = f(t, y)</label>
+            <input id="ode-expr" type="text" class="mono" value="y - t^2 + 1" />
+          </div>
+          <div class="field span-2">
+            <label for="ode-method">Focus Method</label>
+            <select id="ode-method">
+              <option value="rk4">Runge-Kutta 4 (RK4)</option>
+              <option value="heun">Heun (RK2)</option>
+              <option value="euler">Euler's Method</option>
+            </select>
+          </div>
+          <div class="field span-1">
+            <label for="ode-y0">y(0)</label>
+            <input id="ode-y0" type="number" step="0.1" value="0.5" class="mono" />
+          </div>
+          <div class="field span-1">
+            <label for="ode-tend">t end</label>
+            <input id="ode-tend" type="number" step="0.5" value="2" class="mono" />
+          </div>
+          <div class="field span-2">
+            <label for="ode-h">Step h = <strong id="ode-h-val" class="mono">0.25</strong></label>
+            <input id="ode-h" type="range" min="0.1" max="0.5" step="0.05" value="0.25" />
+          </div>
+          <div class="field span-2">
+            <button type="button" id="solve-ode-btn" class="primary-btn">Solve ODE</button>
+          </div>
+        </div>
+        <p id="ode-error" class="error-banner hidden" role="alert"></p>
+      </div>
+    </section>
+
+    <!-- KPI Row -->
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Approximate Answer</span>
+        <div id="kpi-answer" class="kpi-value primary mono">—</div>
+        <span id="kpi-answer-sub" class="kpi-sub">—</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Approx. Error (εₐ)</span>
+        <div id="kpi-error" class="kpi-value mono">—</div>
+        <span id="kpi-error-sub" class="kpi-sub">—</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Steps / Iterations</span>
+        <div id="kpi-iters" class="kpi-value mono">—</div>
+        <span id="kpi-order" class="kpi-sub">—</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Status</span>
+        <div id="kpi-status" class="status-pill">Ready</div>
+        <span id="kpi-method-name" class="kpi-sub">—</span>
+      </div>
+    </section>
+
+    <!-- Playback Bar -->
+    <section class="card playback-bar">
+      <div class="btn-group">
+        <button type="button" id="btn-prev" class="ghost-btn">◀ Prev</button>
+        <button type="button" id="btn-play" class="primary-btn compact">▶ Play Steps</button>
+        <button type="button" id="btn-next" class="ghost-btn">Next ▶</button>
+      </div>
+      <div class="slider-group">
+        <span class="small muted">Step <strong id="step-num" class="mono">1</strong> / <span id="step-total" class="mono">1</span></span>
+        <input id="step-slider" type="range" min="0" max="0" value="0" aria-label="Step scrubber" />
+      </div>
+      <button type="button" id="btn-export" class="ghost-btn">⬇ Export CSV</button>
+    </section>
+
+    <!-- Main Dashboard Grid -->
+    <section class="dashboard-grid">
+      <div class="col-main">
+        <div class="card panel">
+          <div class="panel-head">
+            <h2 id="main-plot-title">Live Function &amp; Step Visualization</h2>
+            <span id="main-plot-badge" class="mono small muted">—</span>
+          </div>
+          <canvas id="main-canvas" class="plot-canvas"></canvas>
+        </div>
+
+        <div class="card panel">
+          <div class="panel-head">
+            <h2>Step-by-Step Calculation</h2>
+            <span id="step-badge" class="step-pill mono">Step 1</span>
+          </div>
+          <div id="step-detail" class="step-detail mono"></div>
+        </div>
+      </div>
+
+      <div class="col-side">
+        <div class="card panel">
+          <div class="panel-head">
+            <h2>Interactive Method Flowchart</h2>
+            <span class="small muted">Active phase highlighted</span>
+          </div>
+          <div id="flowchart-wrap" class="flowchart-wrap"></div>
+        </div>
+
+        <div class="card panel">
+          <div class="panel-head">
+            <h2 id="conv-plot-title">Error Convergence (log₁₀ εₐ%)</h2>
+            <div id="conv-plot-legend" class="legend-row small muted">Lower = more accurate</div>
+          </div>
+          <canvas id="conv-canvas" class="plot-canvas conv"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Iteration Table -->
+    <section class="card panel">
+      <div class="panel-head">
+        <h2>Iteration Table</h2>
+        <span class="small muted">Click any row to inspect that step</span>
+      </div>
+      <div class="table-wrap">
+        <table class="iter-table mono">
+          <thead id="iter-thead"></thead>
+          <tbody id="iter-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer small muted">
+      EqLab — Built for the <strong>Computational Science Challenge 2026</strong> • Zero external dependencies • Safe recursive-descent math engine (no <code>eval()</code>)
+    </footer>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

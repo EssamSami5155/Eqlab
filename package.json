@@ -1,0 +1,20 @@
+{
+  "name": "eqlab-numerical-methods",
+  "version": "1.0.0",
+  "description": "EqLab — Interactive Numerical Methods Dashboard built for the Computational Science Challenge 2026.",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/verify.mjs",
+    "start": "npx --yes serve ."
+  },
+  "keywords": [
+    "numerical-methods",
+    "equation-solver",
+    "applied-mathematics",
+    "newton-raphson",
+    "runge-kutta",
+    "visualization",
+    "hackathon"
+  ],
+  "license": "MIT"
+}
